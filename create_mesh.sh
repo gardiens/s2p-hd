@@ -1,0 +1,2 @@
+
+python3 s2p/mesh.py /workspaces/s2p-hd/s2p_dsms/JAX_068/00_JAX_068_002_RGB_JAX_068_001_RGB/tiles/row_0000000_height_829/col_0000000_width_799/xyz.npy /workspaces/s2p-hd/s2p_dsms/JAX_068/00_JAX_068_002_RGB_JAX_068_001_RGB/tiles/row_0000000_height_829/col_0000000_width_799/colors.npy test_mesh.ply 

@@ -381,7 +381,27 @@ def write_to_ply(cfg, path_to_ply_file, xyz, colors=None, proj_com='', confidenc
 
     # flatten the xyz array into a list and remove nan points
     if cfg['do_mesh']:
-	    np.save(f"{os.path.dirname(path_to_ply_file)}/xyz.npy", xyz)
+        import open3d as o3d
+        pcd = o3d.geometry.PointCloud()
+
+        print("xyz shape:", xyz.shape)  # (975, 1032, 3)
+
+        # xyz → (N, 3)
+        pcd.points = o3d.utility.Vector3dVector(xyz.reshape(-1, 3))
+
+        if colors is not None:
+            # Ensure colors has shape (H, W, 3)
+            if colors.shape[0] == 3:            # shape (3, H, W)
+                colors = colors.transpose(1, 2, 0)
+
+            # colors → (N, 3)
+            colors_list = colors.reshape(-1, 3)
+            pcd.colors = o3d.utility.Vector3dVector(colors_list.astype(float))
+
+        out_dir = os.path.dirname(path_to_ply_file)
+        o3d.io.write_point_cloud(f"{out_dir}/output_pcd.ply", pcd)
+        np.save(f"{out_dir}/xyz.npy", xyz)
+
     xyz_list = xyz.reshape(-1, 3)
     valid = np.all(np.isfinite(xyz_list), axis=1)
 

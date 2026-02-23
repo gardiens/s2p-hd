@@ -9,6 +9,7 @@ from numpy.ctypeslib import ndpointer
 import numpy as np
 from scipy import ndimage
 import rasterio
+#import iio
 
 from s2p import common
 from s2p import ply
@@ -359,7 +360,7 @@ def height_map(x, y, w, h, rpc1, rpc2, H1, H2, disp, mask, mask_orig, A=None):
     return out
 
 
-def write_to_ply(path_to_ply_file, xyz, colors=None, proj_com='', confidence=''):
+def write_to_ply(cfg, path_to_ply_file, xyz, colors=None, proj_com='', confidence=''):
     """
     Write raster of 3D point coordinates as a 3D point cloud in a .ply file
 
@@ -371,14 +372,51 @@ def write_to_ply(path_to_ply_file, xyz, colors=None, proj_com='', confidence='')
         proj_com (str): projection comment in the .ply file
         confidence (str): path to an image containig a confidence map, optional
     """
+
+    # NOTE XXX TODO
+    # if cfg['do_mesh'], this function writes some additional files
+    # with mesh data on the tile folder (extracted from the `path_to_ply_file`)
+    # this is ugly, because the mesh data could be as well integrated into
+    # the same ply file.
+
     # flatten the xyz array into a list and remove nan points
+    if cfg['do_mesh']:
+        import open3d as o3d
+        pcd = o3d.geometry.PointCloud()
+
+        print("xyz shape:", xyz.shape)  # (975, 1032, 3)
+
+        # xyz → (N, 3)
+        pcd.points = o3d.utility.Vector3dVector(xyz.reshape(-1, 3))
+
+        if colors is not None:
+            # Ensure colors has shape (H, W, 3)
+            if colors.shape[0] == 3:            # shape (3, H, W)
+                colors = colors.transpose(1, 2, 0)
+
+            # colors → (N, 3)
+            colors_list = colors.reshape(-1, 3)
+            pcd.colors = o3d.utility.Vector3dVector(colors_list.astype(float))
+
+        out_dir = os.path.dirname(path_to_ply_file)
+        o3d.io.write_point_cloud(f"{out_dir}/output_pcd.ply", pcd)
+        np.save(f"{out_dir}/xyz.npy", xyz)
+
     xyz_list = xyz.reshape(-1, 3)
     valid = np.all(np.isfinite(xyz_list), axis=1)
 
     if colors is not None:
+        if cfg['do_mesh']:
+            np.save(f"{os.path.dirname(path_to_ply_file)}/colors.npy", colors)
         colors_list = colors.transpose(1, 2, 0).reshape(-1, colors.shape[0])[valid]
+        #i, j = np.meshgrid(range(colors.shape[2]), range(colors.shape[1]))
+        #i = i.flatten()[valid]
+        #j = j.flatten()[valid]
+        #np.save('/tmp/ply.npy', np.concatenate((xyz_list[valid], colors_list,
+        #                i.reshape(-1,1), j.reshape(-1,1)), axis=1))
     else:
         colors_list = None
+
 
     # read extra field (confidence) if present
     if confidence != '':

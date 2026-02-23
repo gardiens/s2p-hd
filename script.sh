@@ -1,0 +1,4 @@
+
+# python3 generate_s2p_iarpa.py  --aoi-id JAX_068 --root-dir /workspaces/external_datasets/satnerf/root_dir/crops_rpcs_ba_v2/ --img-dir /workspaces/external_datasets/satnerf/DFC2019/Track3-NEW-crops --pan-dir /workspaces/external_datasets/satnerf/DFC2019/track3-NEWS-JAXPANfake/pan-crops  --fill --colorize --idx1 JAX_068_002_RGB --idx2 JAX_068_001_RGB
+
+python3 generate_s2p_iarpa.py  --aoi-id JAX_004 --root-dir /workspaces/external_datasets/satnerf/root_dir/crops_rpcs_ba_v2/ --img-dir /workspaces/external_datasets/satnerf/DFC2019/Track3-NEW-crops --pan-dir /workspaces/external_datasets/satnerf/DFC2019/track3-NEWS-JAXPANfake/pan-crops  --fill --colorize --idx1 JAX_004_009_RGB --idx2 JAX_004_010_RGB --output_space utm
